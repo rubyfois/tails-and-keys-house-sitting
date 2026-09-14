@@ -514,6 +514,27 @@
   .spin button:active{background:var(--pine); color:var(--ink);}
   .spin button:disabled{opacity:0.3; cursor:default; background:transparent;}
   .spin svg{width:9px; height:9px; display:block;}
+
+  /* Touch devices get visibly larger arrows — a thumb needs more than a
+     mouse pointer does. Desktop keeps the compact spinner above. */
+  @media (pointer: coarse){
+    .stepper input[type="number"]{
+      padding-right:34px; padding-left:9px;
+      padding-top:12px; padding-bottom:12px;
+    }
+    .spin{width:26px; right:5px; border-radius:5px;}
+    .spin button{height:18px;}
+    .spin button:first-child{border-radius:4px 4px 0 0;}
+    .spin button:last-child{border-radius:0 0 4px 4px;}
+    .spin svg{width:12px; height:12px;}
+    .spin button::after{left:-11px; right:-5px;}
+    .spin button:first-child::after{top:-7px; bottom:0;}
+    .spin button:last-child::after{top:0; bottom:-7px;}
+  }
+  /* Very narrow phones can't fit four of those across */
+  @media (pointer: coarse) and (max-width:359px){
+    .quote-grid{grid-template-columns:repeat(2,1fr);}
+  }
   .quote-check{display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:rgba(28,35,32,0.75); margin-bottom:14px; cursor:pointer; text-transform:none; font-weight:400; letter-spacing:normal;}
   .quote-check input{margin-top:2px;}
   .quote-result{display:flex; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
