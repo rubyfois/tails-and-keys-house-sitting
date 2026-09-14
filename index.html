@@ -514,26 +514,6 @@
   .spin button:active{background:var(--pine); color:var(--ink);}
   .spin button:disabled{opacity:0.3; cursor:default; background:transparent;}
   .spin svg{width:9px; height:9px; display:block;}
-
-  /* Phones and touch devices: a full-height stepper column attached to the
-     field, big enough to hit with a thumb. Four of these won't fit across a
-     phone, so the grid goes two-by-two. Desktop keeps the compact spinner. */
-  @media (pointer: coarse), (max-width: 860px){
-    .quote-grid{grid-template-columns:repeat(2,1fr); gap:12px;}
-    .stepper input[type="number"]{
-      padding:13px 50px 13px 13px;
-    }
-    .spin{
-      top:1px; bottom:1px; right:1px; transform:none;
-      width:40px; border:0; border-left:1px solid var(--line);
-      border-radius:0 7px 7px 0; background:transparent;
-    }
-    .spin button{flex:1 1 0; height:auto;}
-    .spin button:first-child{border-radius:0 7px 0 0;}
-    .spin button:last-child{border-radius:0 0 7px 0;}
-    .spin svg{width:15px; height:15px;}
-    .spin button::after{left:0; right:0; top:0; bottom:0;}
-  }
   .quote-check{display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:rgba(28,35,32,0.75); margin-bottom:14px; cursor:pointer; text-transform:none; font-weight:400; letter-spacing:normal;}
   .quote-check input{margin-top:2px;}
   .quote-result{display:flex; align-items:baseline; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
