@@ -741,10 +741,10 @@
             <input type="checkbox" id="q-small" name="small_animals">
             Small animals too? (rabbits, guinea pigs, birds, reptiles, fish, chickens) — adds ~$12/night
           </label>
-          <input type="hidden" id="rough-quote-field" name="rough_quote" value="$100 for 1 night (~$100/night)">
+          <input type="hidden" id="rough-quote-field" name="rough_quote" value="$80 for 1 night (~$80/night)">
           <div class="quote-result">
-            <span id="quote-amount">$100</span>
-            <span class="quote-sub" id="quote-sub">rough estimate for 1 night (~$100/night)</span>
+            <span id="quote-amount">$80</span>
+            <span class="quote-sub" id="quote-sub">rough estimate for 1 night (~$80/night)</span>
           </div>
           <p class="quote-disclaimer">This is a <strong>rough quote</strong> to give you an idea of overall cost — not a final price. After we meet up and I see what's actually needed, I'll email you the confirmed total. If extra work comes up along the way, it'll be added on top.</p>
         </div>
@@ -887,25 +887,22 @@
     var horses = Math.max(0, parseInt(document.getElementById('q-horses').value) || 0);
     var small = document.getElementById('q-small').checked;
 
-    var hasPets = dogs > 0 || cats > 0;
-    var hasHorses = horses > 0;
-    var rate;
+    // Each animal type sets its own nightly rate; the highest one applies.
+    var rate = 80; // house only, no animals
 
-    if (!hasPets && !hasHorses) {
-      rate = 100;
-    } else if (hasPets && hasHorses) {
-      rate = 170;
-      if (dogs > 3) rate += 10 * (dogs - 3);
-      if (horses > 3) rate += 15 * (horses - 3);
-    } else if (hasHorses) {
-      rate = horses <= 3 ? 140 : 180 + 15 * (horses - 4);
-    } else {
-      if (dogs >= 4) rate = 140 + 10 * (dogs - 4);
-      else if (dogs > 0) rate = 110;
-      else rate = 100; // cats only
+    if (dogs > 0) {
+      var dogRate = 90 + 10 * (dogs - 1);
+      if (dogRate > rate) rate = dogRate;
+    }
+    if (cats > 0) {
+      var catRate = 85 + 5 * (cats - 1);
+      if (catRate > rate) rate = catRate;
+    }
+    if (horses > 0) {
+      var horseRate = 110 + 10 * (horses - 1);
+      if (horseRate > rate) rate = horseRate;
     }
 
-    if (cats >= 3) rate += 20;
     if (small) rate += 12;
 
     var total = rate * nights;
@@ -1100,7 +1097,7 @@
   "url": "https://tailsandkeys.com/",
   "image": "https://tailsandkeys.com/images/og-image.jpg",
   "email": "rubycavallofois@gmail.com",
-  "priceRange": "$100-$180",
+  "priceRange": "$80-$180",
   "currenciesAccepted": "AUD",
   "areaServed": {
     "@type": "Place",
