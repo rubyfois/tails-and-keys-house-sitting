@@ -223,6 +223,15 @@
     width:100%; height:auto; display:block;
     border-radius:16px;
     box-shadow:0 6px 20px rgba(58,44,48,0.12);
+    cursor:zoom-in;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .about-photo:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(58,44,48,0.22);
+  }
+  .about-photo:focus-visible{
+    outline:2px solid var(--pine-deep); outline-offset:3px;
   }
   .about-intro-photos{
     grid-column:1 / -1;
@@ -233,6 +242,50 @@
     width:100%; aspect-ratio:3/4; object-fit:cover;
     border-radius:16px; display:block;
     box-shadow:0 5px 18px rgba(58,44,48,0.12);
+    cursor:zoom-in;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .about-intro-photos img:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 26px rgba(58,44,48,0.22);
+  }
+  .about-intro-photos img:focus-visible{
+    outline:2px solid var(--pine-deep); outline-offset:3px;
+  }
+
+  /* ---------- Photo lightbox ---------- */
+  .lightbox{
+    position:fixed; inset:0; z-index:120;
+    display:none; align-items:center; justify-content:center;
+    padding:28px;
+    background:rgba(28,35,32,0.84);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    opacity:0; transition:opacity .2s ease;
+  }
+  .lightbox.is-open{display:flex; opacity:1;}
+  .lightbox img{
+    max-width:min(900px, 100%); max-height:calc(100vh - 56px);
+    width:auto; height:auto; display:block;
+    border-radius:16px;
+    box-shadow:0 18px 50px rgba(0,0,0,0.45);
+    cursor:zoom-out;
+  }
+  .lightbox-close{
+    position:absolute; top:16px; right:16px;
+    width:44px; height:44px; border-radius:50%;
+    border:0; cursor:pointer;
+    background:var(--paper); color:var(--ink);
+    font-size:26px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.35);
+  }
+  .lightbox-close:hover{background:var(--pine);}
+  @media (prefers-reduced-motion: reduce){
+    .about-intro-photos img,
+    .about-photo,
+    .lightbox{transition:none;}
+    .about-intro-photos img:hover,
+    .about-photo:hover{transform:none;}
   }
   .creds{
     display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
@@ -546,9 +599,9 @@
 <section id="about">
   <div class="wrap about">
     <div class="about-intro-photos">
-      <img src="images/ruby-partner-dog.jpg" alt="Ruby and her partner sitting together with their large curly-coated dog" loading="lazy">
-      <img src="images/ruby-puppy.jpg" alt="A young pointer puppy sitting on the lawn in a leafy garden" loading="lazy">
-      <img src="images/ruby-riding.jpg" alt="Ruby in riding gear standing with her horse in the arena" loading="lazy">
+      <img src="images/ruby-partner-dog.jpg" alt="Ruby and her partner sitting together with their large curly-coated dog" loading="lazy" role="button" tabindex="0" title="Tap to enlarge">
+      <img src="images/ruby-puppy.jpg" alt="A young pointer puppy sitting on the lawn in a leafy garden" loading="lazy" role="button" tabindex="0" title="Tap to enlarge">
+      <img src="images/ruby-riding.jpg" alt="Ruby in riding gear standing with her horse in the arena" loading="lazy" role="button" tabindex="0" title="Tap to enlarge">
     </div>
 
     <div class="about-copy">
@@ -558,7 +611,7 @@
       <p>Bonus perk: I also work as a professional house cleaner! That means while you're away, your pets are pampered, your property is secure, and you get to walk through the door to a sparkling clean, fresh home upon your return.</p>
     </div>
 
-    <img class="about-photo" src="images/ruby-horse.jpg" alt="Ruby leaning over and patting her bay horse at the stables" loading="lazy">
+    <img class="about-photo" src="images/ruby-horse.jpg" alt="Ruby leaning over and patting her bay horse at the stables" loading="lazy" role="button" tabindex="0" title="Tap to enlarge">
   </div>
 </section>
 
@@ -1070,6 +1123,53 @@
     ]
   }
 }
+</script>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged photo">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo">&times;</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  (function(){
+    var box = document.getElementById('lightbox');
+    var boxImg = document.getElementById('lightbox-img');
+    var closeBtn = document.getElementById('lightbox-close');
+    var lastFocused = null;
+
+    function openBox(img){
+      lastFocused = img;
+      boxImg.src = img.src;
+      boxImg.alt = img.alt;
+      box.classList.add('is-open');
+      box.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeBox(){
+      box.classList.remove('is-open');
+      box.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      boxImg.src = '';
+      if (lastFocused) { lastFocused.focus(); lastFocused = null; }
+    }
+
+    var photos = document.querySelectorAll('.about-intro-photos img, .about-photo');
+    for (var i = 0; i < photos.length; i++) {
+      (function(img){
+        img.addEventListener('click', function(){ openBox(img); });
+        img.addEventListener('keydown', function(e){
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBox(img); }
+        });
+      })(photos[i]);
+    }
+
+    box.addEventListener('click', closeBox);
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && box.classList.contains('is-open')) closeBox();
+    });
+  })();
 </script>
 
 </body>
