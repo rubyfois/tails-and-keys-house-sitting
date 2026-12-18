@@ -813,7 +813,7 @@
             <span id="quote-amount">$80</span>
             <span class="quote-sub" id="quote-sub">rough estimate for 1 night (~$80/night)</span>
           </div>
-          <p class="quote-disclaimer">This is a <strong>rough quote</strong> to give you an idea of overall cost — not a final price. After we meet up and I see what's actually needed, I'll email you the confirmed total. If extra work comes up along the way, it'll be added on top.</p>
+          <p class="quote-disclaimer" id="quote-disclaimer">This is a <strong>rough quote</strong> to give you an idea of overall cost — not a final price. After we meet up and I see what's actually needed, I'll email you the confirmed total. If extra work comes up along the way, it'll be added on top.</p>
         </div>
 
         <div class="payment-box">
@@ -947,6 +947,34 @@
 </footer>
 
 <script>
+  // Above this many horses the quote stops being a number and becomes
+  // an invitation. One place to change it.
+  var BUNDLE_FROM = 3;
+
+  // The line under the quote, as written in the page. Kept so it can go
+  // back after a big-yard enquiry has replaced it -- "this is a rough
+  // quote" makes no sense sitting under a box that is not quoting.
+  var USUAL_DISCLAIMER =
+        document.getElementById('quote-disclaimer').innerHTML;
+
+  // What they have, said the way a person would say it:
+  // "4 horses, 2 dogs and a cat". The first version of this wrote
+  // "4 horses and the others", which told her nothing and read as though
+  // the sentence had given up halfway.
+  function animalWords(dogs, cats, horses, small){
+    var bits = [];
+    function add(n, one, many){
+      if (n > 0) bits.push(n === 1 ? ('a ' + one) : (n + ' ' + many));
+    }
+    add(horses, 'horse', 'horses');
+    add(dogs, 'dog', 'dogs');
+    add(cats, 'cat', 'cats');
+    if (small) bits.push('the small animals');
+    if (!bits.length) return 'the house';
+    if (bits.length === 1) return bits[0];
+    return bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1];
+  }
+
   function calcQuote(){
     var nights = Math.max(1, parseInt(document.getElementById('q-nights').value) || 1);
     var dogs = Math.max(0, parseInt(document.getElementById('q-dogs').value) || 0);
@@ -954,29 +982,46 @@
     var horses = Math.max(0, parseInt(document.getElementById('q-horses').value) || 0);
     var small = document.getElementById('q-small').checked;
 
-    // Each animal type sets its own nightly rate; the highest one applies.
-    var rate = 80; // house only, no animals
-
-    if (dogs > 0) {
-      var dogRate = 90 + 10 * (dogs - 1);
-      if (dogRate > rate) rate = dogRate;
-    }
-    if (cats > 0) {
-      var catRate = 85 + 5 * (cats - 1);
-      if (catRate > rate) rate = catRate;
-    }
-    if (horses > 0) {
-      var horseRate = 110 + 10 * (horses - 1);
-      if (horseRate > rate) rate = horseRate;
-    }
-
+    // Every animal counts, so adding one is never free and never makes the
+    // bill cheaper. An earlier version charged only the dearest animal
+    // type, which meant two dogs alongside a horse cost nothing at all --
+    // and the first horse cost three times what the second one did.
+    var rate = 80;                  // the house itself
+    rate += 10 * dogs;
+    rate += 5  * cats;
+    rate += 25 * horses;
     if (small) rate += 12;
 
     var total = rate * nights;
-    var subText = 'rough estimate for ' + nights + ' night' + (nights > 1 ? 's' : '') + ' (~$' + rate + '/night)';
-    document.getElementById('quote-amount').textContent = '$' + total;
-    document.getElementById('quote-sub').textContent = subText;
-    document.getElementById('rough-quote-field').value = '$' + total + ' — ' + subText;
+    var amount = document.getElementById('quote-amount');
+    var sub = document.getElementById('quote-sub');
+    var hidden = document.getElementById('rough-quote-field');
+    var disclaimer = document.getElementById('quote-disclaimer');
+    disclaimer.innerHTML = USUAL_DISCLAIMER;
+
+    // Past a few horses this stops being a job with a list price. Adding
+    // it up anyway puts a number on the screen big enough to send someone
+    // away without ever asking -- and a yard that size is worth talking
+    // about properly, because it is usually worth doing for less.
+    if (horses > BUNDLE_FROM) {
+      var what = animalWords(dogs, cats, horses, small);
+      amount.textContent = 'Let\u2019s talk';
+      sub.textContent = 'With ' + what + ' the cost adds up quickly. Email me ' +
+                        'your dates and we\u2019ll come to an agreement on a price ' +
+                        'for the whole stay.';
+      disclaimer.textContent = 'A yard this size is worth working out properly ' +
+                               'rather than adding up by the head. Nothing is ' +
+                               'owed until we have agreed on it.';
+      hidden.value = 'Bundle price to arrange \u2014 ' + nights + ' night' + (nights > 1 ? 's' : '') +
+                     ', ' + what + '.';
+      return;
+    }
+
+    var subText = 'rough estimate for ' + nights + ' night' +
+                  (nights > 1 ? 's' : '') + ' (~$' + rate + '/night)';
+    amount.textContent = '$' + total;
+    sub.textContent = subText;
+    hidden.value = '$' + total + ' — ' + subText;
   }
 
   ['q-nights','q-dogs','q-cats','q-horses'].forEach(function(id){
